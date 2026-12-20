@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تحدي العباقرة - أسئلة ذكاء صعبة</title>
+  <style>
+    :root {
+      --bg: #eef5fc;
+      --card: #ffffff;
+      --primary: #2d78c4;
+      --primary-dark: #1d5a99;
+      --accent: #0f766e;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #dbeafe;
+    }
+    * { box-sizing: border-box; font-family: "Tahoma", "Segoe UI", sans-serif; }
+    body {
+      margin: 0;
+      background: linear-gradient(180deg, #e0effd 0%, var(--bg) 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 14px;
+    }
+    .app {
+      width: 100%;
+      max-width: 820px;
+      background: var(--card);
+      border-radius: 20px;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.08);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 20px;
+      background: #f8fbff;
+      border-bottom: 1px solid var(--border);
+    }
+    .badge {
+      background: #e6f2fe;
+      color: var(--primary-dark);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .content { padding: 28px 24px; text-align: center; }
+    h1 { margin: 0 0 8px; font-size: 28px; color: #0f172a; }
+    .subtitle { color: var(--muted); margin: 0 0 22px; }
+    .input-box {
+      max-width: 420px;
+      margin: 0 auto 20px;
+      padding: 16px;
+      border: 1.5px solid #bae6fd;
+      border-radius: 14px;
+      background: #f8fcff;
+    }
+    input[type="text"] {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      font-size: 16px;
+      text-align: center;
+      margin-top: 8px;
+    }
+    .btn {
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 22px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-soft { background: #e2e8f0; color: #0f172a; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .question-card {
+      text-align: right;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      background: #fcfdff;
+    }
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .question-text { font-size: 20px; font-weight: 700; line-height: 1.6; margin-bottom: 18px; }
+    .options { display: grid; gap: 10px; }
+    .opt {
+      text-align: right;
+      padding: 13px 16px;
+      border-radius: 12px;
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .opt.correct { border-color: #16a34a; background: #dcfce7; color: #14532d; font-weight: 700; }
+    .opt.wrong { border-color: #dc2626; background: #fee2e2; color: #7f1d1d; }
+    .explanation {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 12px;
+      background: #fef9c3;
+      color: #713f12;
+      font-size: 15px;
+      line-height: 1.6;
+      display: none;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      margin-top: 20px;
+    }
+    .cert {
+      border: 4px double var(--primary);
+      border-radius: 18px;
+      padding: 28px;
+      background: #fffdf7;
+    }
+    .leaderboard {
+      max-width: 420px;
+      margin: 18px auto 0;
+      text-align: right;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px;
+      background: #f8fbff;
+    }
+    .leaderboard h3 { margin: 0 0 8px; text-align: center; }
+    .leaderboard ol { margin: 0; padding-right: 24px; }
+    .leaderboard li { padding: 5px 0; }
+    .hidden { display: none; }
+    @media print {
+      .topbar, .actions, .no-print { display: none !important; }
+      body { background: #fff; padding: 0; }
+      .app { box-shadow: none; border: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <span class="badge" id="progressBadge">سؤال 1 / 8</span>
+      <span class="badge" id="scoreBadge">النقاط: 0</span>
+      <span class="badge" id="playerBadge">اللاعب: بطل الذكاء</span>
+      <span class="badge" id="timerBadge">الوقت: 45ث</span>
+      <button class="btn btn-soft no-print" onclick="toggleHintAnswer()">إظهار/إخفاء الإجابة</button>
+    </div>
+
+    <div class="content">
+      <div id="startScreen">
+        <h1>تحدي العباقرة</h1>
+        <p class="subtitle">لعبة أسئلة ذكاء صعبة (منطق • رياضيات • استنتاج • احتمالات)</p>
+        <div class="input-box">
+          <label for="playerName"><strong>الاسم الثلاثي (اختياري للشهادة):</strong></label>
+          <input type="text" id="playerName" placeholder="اكتب اسمك هنا أو اتركه فارغًا" />
+        </div>
+        <button class="btn btn-primary" id="startBtn" onclick="startGame()">ابدأ التحدي ←</button>
+        <div class="leaderboard" id="leaderboard">
+          <h3>لاعبونا السابقون</h3>
+          <ol id="leaderboardList"></ol>
+        </div>
+      </div>
+
+      <div id="gameScreen" class="hidden">
+        <div class="question-card">
+          <div class="meta">
+            <span id="categoryLabel">منطق</span>
+            <span id="difficultyLabel">صعب جداً</span>
+          </div>
+          <div class="question-text" id="questionText"></div>
+          <div class="options" id="optionsBox"></div>
+          <div class="explanation" id="explanationBox"></div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-soft" onclick="prevQuestion()">→ السؤال السابق</button>
+          <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()">السؤال التالي ←</button>
+        </div>
+      </div>
+
+      <div id="certScreen" class="hidden">
+        <div class="cert">
+          <p class="subtitle">شهادة شكر وتفوق ذهني</p>
+          <h1>يُمنح هذا الوسام إلى</h1>
+          <h2 id="certName" style="color: var(--primary-dark); font-size: 26px;"></h2>
+          <p id="certSummary" style="font-size: 18px; line-height: 1.8;"></p>
+        </div>
+        <div class="actions no-print" style="justify-content: center;">
+          <button class="btn btn-accent" onclick="window.print()">طباعة الشهادة</button>
+          <button class="btn btn-soft" onclick="restartGame()">إعادة اللعب بلاعب آخر</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        category: "متتاليات رقمية",
+        difficulty: "صعب جداً",
+        q: "ما العدد الذي يكمل السلسلة: 2 ، 6 ، 12 ، 20 ، 30 ، ؟",
+        options: ["36", "40", "42", "48"],
+        answer: 2,
+        why: "الفرق يزداد بمقدار 2 في كل مرة (+4، +6، +8، +10، إذن +12 ← 30 + 12 = 42)، أو الصيغة ن × (ن + 1)."
+      },
+      {
+        category: "منطق واستنتاج",
+        difficulty: "صعب جداً",
+        q: "في غرفة 3 مصابيح، وبالخارج 3 مفاتيح. يمكنك الدخول للغرفة مرة واحدة فقط. كيف تعرف أي مفتاح يخص أي مصباح؟",
+        options: [
+          "تشغيل مفتاح واحد فقط والانتظار",
+          "تشغيل الأول دقائق ثم إطفاؤه وتشغيل الثاني والدخول",
+          "تشغيل جميع المفاتيح ثم إطفاء اثنين",
+          "لا يمكن تحديدها بدقة"
+        ],
+        answer: 1,
+        why: "المصباح المضاء = الثاني. المطفأ الدافئ = الأول. المطفأ البارد = الثالث."
+      },
+      {
+        category: "رياضيات ذهنية",
+        difficulty: "صعب",
+        q: "ساعة حائط تتأخر 4 دقائق كل ساعة. إذا ضُبطت بدقة الساعة 8:00 صباحاً، فكم ستشير بعد 6 ساعات حقيقية؟",
+        options: ["1:36", "1:40", "2:00", "2:24"],
+        answer: 0,
+        why: "خلال 6 ساعات تتأخر 6 × 4 = 24 دقيقة. 8:00 + 6 ساعات = 2:00، ناقص 24 دقيقة = 1:36."
+      },
+      {
+        category: "ألغاز لفظية",
+        difficulty: "صعب",
+        q: "أب وابنه مجموع عمريهما 66 سنة. عمر الأب هو نفس أرقام عمر الابن ولكن معكوسة. ما عمر كل منهما؟",
+        options: ["51 و 15", "42 و 24", "52 و 25", "60 و 6"],
+        answer: 1,
+        why: "42 + 24 = 66، و42 هو عكس 24."
+      },
+      {
+        category: "احتمالات ومنطق",
+        difficulty: "صعب جداً",
+        q: "لديك 12 كرة متطابقة ظاهرياً، واحدة فقط أثقل أو أخف. أقل عدد من الوزنات بميزان كفتين لضمان معرفتها؟",
+        options: ["2 وزنة", "3 وزنات", "4 وزنات", "5 وزنات"],
+        answer: 1,
+        why: "ميزان الكفتين يعطي 3 احتمالات لكل وزنة (3^3 = 27 ≥ 24 حالة: 12 كرة × اتجاهين)."
+      },
+      {
+        category: "خدع ذهنية",
+        difficulty: "صعب",
+        q: "إذا كان هناك 5 آلات تصنع 5 ألعاب في 5 دقائق، فكم دقيقة تحتاج 100 آلة لصنع 100 لعبة؟",
+        options: ["100 دقيقة", "20 دقيقة", "5 دقائق", "1 دقيقة"],
+        answer: 2,
+        why: "كل آلة تصنع لعبة واحدة في 5 دقائق، لذا 100 آلة تصنع 100 لعبة في 5 دقائق أيضاً."
+      },
+      {
+        category: "منطق رياضي",
+        difficulty: "صعب جداً",
+        q: "تتضاعف بقعة زنبق في بحيرة كل يوم. إذا استغرقت 48 يوماً لتغطية البحيرة بالكامل، ففي أي يوم غطت نصفها؟",
+        options: ["اليوم 24", "اليوم 47", "اليوم 46", "اليوم 12"],
+        answer: 1,
+        why: "بما أنها تتضاعف كل يوم، ففي اليوم السابق لليوم 48 كانت تغطي النصف تماماً."
+      },
+      {
+        category: "استنتاج عددي",
+        difficulty: "صعب جداً",
+        q: "ما العدد التالي في المتتالية: 1 ، 1 ، 2 ، 3 ، 5 ، 8 ، 13 ، ؟",
+        options: ["18", "20", "21", "26"],
+        answer: 2,
+        why: "متتالية فيبوناتشي: كل حد يساوي مجموع الحدين السابقين (8 + 13 = 21)."
+      }
+    ];
+
+    let index = 0;
+    let score = 0;
+    let answered = Array(questions.length).fill(null);
+    let timeLeft = 45;
+    let timerId = null;
+    let showAnswerForced = false;
+    let currentPlayer = "بطل الذكاء";
+
+    function getLeaderboard() {
+      try {
+        return JSON.parse(localStorage.getItem("iqChallengePlayers") || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function renderLeaderboard() {
+      const list = document.getElementById("leaderboardList");
+      const players = getLeaderboard()
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 5);
+      list.innerHTML = "";
+      if (players.length === 0) {
+        const item = document.createElement("li");
+        item.textContent = "كن أول لاعب!";
+        list.appendChild(item);
+        return;
+      }
+      players.forEach((player) => {
+        const item = document.createElement("li");
+        item.textContent = `${player.name} — ${player.score} نقطة`;
+        list.appendChild(item);
+      });
+    }
+
+    function startGame() {
+      currentPlayer = document.getElementById("playerName").value.trim() || "بطل الذكاء";
+      document.getElementById("certName").textContent = currentPlayer;
+      document.getElementById("playerBadge").textContent = `اللاعب: ${currentPlayer}`;
+      document.getElementById("startScreen").classList.add("hidden");
+      document.getElementById("gameScreen").classList.remove("hidden");
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const item = questions[index];
+      document.getElementById("progressBadge").textContent = `سؤال ${index + 1} / ${questions.length}`;
+      document.getElementById("scoreBadge").textContent = `النقاط: ${score}`;
+      document.getElementById("categoryLabel").textContent = item.category;
+      document.getElementById("difficultyLabel").textContent = item.difficulty;
+      document.getElementById("questionText").textContent = item.q;
+      document.getElementById("nextBtn").textContent = index === questions.length - 1 ? "عرض الشهادة ←" : "السؤال التالي ←";
+
+      const box = document.getElementById("optionsBox");
+      box.innerHTML = "";
+      item.options.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.className = "opt";
+        btn.textContent = opt;
+        if (answered[index] !== null) {
+          if (i === item.answer) btn.classList.add("correct");
+          else if (i === answered[index]) btn.classList.add("wrong");
+        } else if (showAnswerForced && i === item.answer) {
+          btn.classList.add("correct");
+        }
+        btn.onclick = () => selectAnswer(i);
+        box.appendChild(btn);
+      });
+
+      const exp = document.getElementById("explanationBox");
+      exp.textContent = "التفسير: " + item.why;
+      exp.style.display = (answered[index] !== null || showAnswerForced) ? "block" : "none";
+      resetTimer();
+    }
+
+    function selectAnswer(i) {
+      if (answered[index] !== null) return;
+      answered[index] = i;
+      if (i === questions[index].answer) score += 10;
+      renderQuestion();
+    }
+
+    function toggleHintAnswer() {
+      showAnswerForced = !showAnswerForced;
+      if (!document.getElementById("gameScreen").classList.contains("hidden")) {
+        renderQuestion();
+      }
+    }
+
+    function resetTimer() {
+      clearInterval(timerId);
+      timeLeft = 45;
+      document.getElementById("timerBadge").textContent = `الوقت: ${timeLeft}ث`;
+      timerId = setInterval(() => {
+        timeLeft--;
+        document.getElementById("timerBadge").textContent = `الوقت: ${timeLeft}ث`;
+        if (timeLeft <= 0) {
+          clearInterval(timerId);
+          nextQuestion();
+        }
+      }, 1000);
+    }
+
+    function nextQuestion() {
+      if (index < questions.length - 1) {
+        index++;
+        renderQuestion();
+      } else {
+        showCertificate();
+      }
+    }
+
+    function prevQuestion() {
+      if (index > 0) {
+        index--;
+        renderQuestion();
+      }
+    }
+
+    function showCertificate() {
+      clearInterval(timerId);
+      document.getElementById("gameScreen").classList.add("hidden");
+      document.getElementById("certScreen").classList.remove("hidden");
+      const maxScore = questions.length * 10;
+      document.getElementById("certSummary").textContent =
+        `أنهى تحدي أسئلة الذكاء الصعبة وحصل على ${score} من ${maxScore} نقطة.`;
+      const players = getLeaderboard();
+      players.push({ name: currentPlayer, score });
+      localStorage.setItem("iqChallengePlayers", JSON.stringify(players));
+      renderLeaderboard();
+    }
+
+    function restartGame() {
+      index = 0;
+      score = 0;
+      answered = Array(questions.length).fill(null);
+      showAnswerForced = false;
+      document.getElementById("playerName").value = "";
+      document.getElementById("certScreen").classList.add("hidden");
+      document.getElementById("startScreen").classList.remove("hidden");
+      document.getElementById("playerBadge").textContent = "اللاعب: بطل الذكاء";
+      renderLeaderboard();
+    }
+
+    document.getElementById("playerName").addEventListener("keydown", (event) => {
+      if (event.key === "Enter") startGame();
+    });
+    renderLeaderboard();
+  </script>
+</body>
+</html>
